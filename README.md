@@ -1,0 +1,74 @@
+# CALM-Delib — runnable research prototype
+
+**Status:** Implementation prototype, NOT a completed empirical study, NOT exact MPDF/SoftRankPO replication, and NOT evidence of research superiority.
+
+Based on the supplied CALM-Delib research guide and AAAI 2026 MPDF paper. Implements a frozen-LLM collaborative inference pipeline with three agents, PERSIST/REFINE/CONCEDE strategy rules, calibrated confidence, disagreement/budget features, CONTINUE/VERIFY/STOP, a lightweight rank-preference controller, data partitions, metrics, figures, and tests.
+
+## Windows / Linux installation
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+## No-model smoke test (synthetic software test, NOT research results)
+
+```bash
+python -m calm_delib.cli run --backend mock --mode fixed --output outputs/mock_fixed.jsonl
+python -m calm_delib.cli run --backend mock --mode heuristic --output outputs/mock_adaptive.jsonl
+python -m calm_delib.plots outputs/mock_fixed.jsonl outputs/mock_adaptive.jsonl
+```
+
+## Real GSM8K experiments (requires GPU and downloading Qwen model/dataset)
+
+```bash
+pip install -r requirements-llm.txt
+# 1. Calibration on held-out portion of training split
+python -m calm_delib.cli calibrate --backend hf --split calibration --limit 100 --output outputs/calibration_logs.jsonl
+# 2. Baseline and adaptive comparison on dev (training-derived holdout)
+python -m calm_delib.cli run --backend hf --split dev --mode fixed --limit 100 --output outputs/fixed_dev.jsonl
+python -m calm_delib.cli run --backend hf --split dev --mode heuristic --limit 100 --output outputs/adaptive_dev.jsonl
+# 3. Offline rollout collection and controller preference SFT
+python -m calm_delib.cli collect --backend hf --split controller --limit 100 --output outputs/offline.jsonl
+python -m calm_delib.cli train --input outputs/offline.jsonl
+# 4. learned controller (independent dev data)
+python -m calm_delib.cli run --backend hf --split dev --mode learned --limit 100 --output outputs/learned_dev.jsonl
+python -m calm_delib.plots outputs/fixed_dev.jsonl outputs/adaptive_dev.jsonl outputs/learned_dev.jsonl
+```
+
+For a paper-quality evaluation, rerun fixed and learned on `--split test` with `--seed 42`, `43`, and `44` **after freezing settings on dev**. Keep the same backbone, decoding, benchmark revision, and sample IDs. Log raw outputs and report mean/std and paired uncertainty. Do not tune anything on test.
+
+## Important fidelity limits
+
+- `--backend mock` is only a pipeline check and **must never** be reported as LLM performance.
+- Reasoner model is loaded in normal `transformers` precision; on restricted GPUs adapt loading explicitly (e.g. 4-bit with bitsandbytes) and record it. A 3B model may require substantial GPU memory.
+- The P/R/C decisions are **heuristic** here, not a separately trained MPDF cross-attention network. Therefore this is an **MPDF-style baseline**.
+- Learned controller uses an MLP classifier trained from **ranked offline action preferences**, an affordable **SoftRankPO-inspired proxy**. It does **not** implement the original SoftRankPO KL/entropy RL objective or true three-action counterfactual rollouts.
+- Current verifier is an **additional independent LLM critique**; it is **not** a ground-truth deterministic checker. No correctness labels leak into inference. Token cost is tracked.
+- Verification is only an additional feedback string for revisions; its accuracy/utility must be measured.
+- GSM8K answer extraction is numeric only; symbolic MATH equivalence, HumanEval sandbox, MMLU choice parsing, and official evaluator parity are **not yet provided**. Do NOT present current parser as an official MATH metric.
+- The confidence score is self-reported (fallback 0.5 when absent); confidence calibration is fitted only on the `calibration` subset of the official *training* split.
+- Token measurement uses prompt+output token count per request in the HF backend. Mock uses approximate whitespace counts. Cached persistent-prefix token costs are not accounted for.
+- The prototype's offline reward attribution is a **cached future-round proxy**; actual VERIFY and CONTINUE counterfactual branches were not executed for every state. Use genuine branching rollouts and explicit cost optimization before claiming SoftRankPO performance.
+- Ensure benchmark exact revision/license and checkpoint commit are recorded for an archival run.
+
+## Layout
+
+- `calm_delib/core.py`: agents, voting, P/R/C and team controller loop
+- `calm_delib/learning.py`: temperature scaling, ECE/Brier, rank preference MLP
+- `calm_delib/data.py`: disjoint GSM8K train-derived splits and smoke exercises
+- `calm_delib/cli.py`: calibrate, collect, train, run, analyze
+- `calm_delib/plots.py`: reliability and accuracy/token figures
+- `configs/`: declared reproduction and proposed profiles
+- `tests/`: smoke/unit tests
+
+## Suggested next research milestones
+
+1. Replace heuristic P/R/C with a cross-attention learned action policy.
+2. Collect actual branched counterfactual rollout rewards per controller action and implement the KL-regularized SoftRankPO equation.
+3. Implement true deterministic math verification with no target leakage, and calibrated correctness estimates for the full answer selection.
+4. Add official MATH symbolic scoring and optional HumanEval evaluation in a safely isolated environment.
+5. Perform 3+ seed, matched-budget, ablation and robustness analyses and produce data-backed paper tables.
