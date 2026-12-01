@@ -4,6 +4,45 @@
 
 Based on the supplied CALM-Delib research guide and AAAI 2026 MPDF paper. Implements a frozen-LLM collaborative inference pipeline with three agents, PERSIST/REFINE/CONCEDE strategy rules, calibrated confidence, disagreement/budget features, CONTINUE/VERIFY/STOP, a lightweight rank-preference controller, data partitions, metrics, figures, and tests.
 
+## System Architecture
+
+CALM-Delib uses a confidence-aware multi-agent deliberation pipeline. Three agents collaborate, exchange feedback, estimate confidence, and use a decision controller to determine whether to continue, verify, or stop.
+
+```mermaid
+flowchart TD
+    A["Input Reasoning Problem"] --> B["Three-Agent Collaborative Inference"]
+
+    B --> C["Agent 1"]
+    B --> D["Agent 2"]
+    B --> E["Agent 3"]
+
+    C --> F["Deliberation Strategy"]
+    D --> F
+    E --> F
+
+    F --> G["PERSIST / REFINE / CONCEDE"]
+
+    G --> H["Confidence Estimation"]
+    H --> I["Disagreement and Budget Features"]
+
+    I --> J["Decision Controller"]
+
+    J --> K["CONTINUE"]
+    J --> L["VERIFY"]
+    J --> M["STOP"]
+
+    K --> B
+    L --> N["Additional Verification Feedback"]
+    N --> B
+    M --> O["Final Answer"]
+
+    O --> P["Evaluation and Metrics"]
+    P --> Q["Accuracy"]
+    P --> R["Token Cost"]
+    P --> S["Reliability"]
+```
+
+**Detailed architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 ## Windows / Linux installation
 
 ```bash
