@@ -72,3 +72,11 @@ For a paper-quality evaluation, rerun fixed and learned on `--split test` with `
 3. Implement true deterministic math verification with no target leakage, and calibrated correctness estimates for the full answer selection.
 4. Add official MATH symbolic scoring and optional HumanEval evaluation in a safely isolated environment.
 5. Perform 3+ seed, matched-budget, ablation and robustness analyses and produce data-backed paper tables.
+## System Architecture
+
+The following diagram illustrates the overall CALM-Delib
+pipeline, including multi-agent deliberation, confidence
+estimation, decision control, and evaluation.
+
+For the detailed architecture and component descriptions,
+see [ARCHITECTURE.md](ARCHITECTURE.md).
