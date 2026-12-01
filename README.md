@@ -119,3 +119,90 @@ estimation, decision control, and evaluation.
 
 For the detailed architecture and component descriptions,
 see [ARCHITECTURE.md](ARCHITECTURE.md).
+## Experimental Methodology
+
+### 1. Experimental Objective
+
+The project investigates confidence-aware multi-agent deliberation and explores how confidence estimation, agent disagreement, and decision-control strategies can influence collaborative reasoning.
+
+### 2. Experimental Pipeline
+
+The implementation follows these stages:
+
+1. **Input:** Load reasoning problems from the selected dataset or test inputs.
+2. **Multi-agent inference:** Generate responses using three collaborating agents.
+3. **Deliberation:** Apply PERSIST, REFINE, and CONCEDE strategy rules.
+4. **Confidence estimation:** Estimate confidence and derive disagreement and budget-related features.
+5. **Decision control:** Select CONTINUE, VERIFY, or STOP.
+6. **Evaluation:** Record accuracy-related metrics, token usage, calibration, and reliability.
+
+### 3. Software Validation
+
+The current implementation has been tested using:
+
+- Unit tests for calibration.
+- Agent disagreement checks.
+- Numerical utility tests.
+- Pipeline execution tests.
+- Rank-related tests.
+- Mock backend execution.
+- Experiment visualization generation.
+
+The mock backend is intended to validate software execution and pipeline behavior. It is not evidence of real-world benchmark performance.
+
+### 4. Results and Reproducibility
+
+The repository currently includes generated mock experiment outputs and visualization files.
+
+| Artifact | Location |
+|---|---|
+| Fixed-mode mock results | `outputs/mock_fixed.jsonl` |
+| Adaptive-mode mock results | `outputs/mock_adaptive.jsonl` |
+| Prediction outputs | `outputs/predictions.jsonl` |
+| Accuracy vs. tokens | `outputs/figures/accuracy_vs_tokens.png` |
+| Fixed-mode reliability | `outputs/figures/mock_fixed_reliability.png` |
+| Adaptive-mode reliability | `outputs/figures/mock_adaptive_reliability.png` |
+
+**Important:** These generated mock artifacts demonstrate pipeline execution, not validated benchmark improvements.
+
+Real benchmark evaluation, multiple-seed experiments, ablations, and statistical comparisons remain future work.
+
+### 5. Reproducibility
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Run fixed-mode mock experiment:
+
+```bash
+python -m calm_delib.cli run --backend mock --mode fixed --output outputs/mock_fixed.jsonl
+```
+
+Run adaptive-mode mock experiment:
+
+```bash
+python -m calm_delib.cli run --backend mock --mode heuristic --output outputs/mock_adaptive.jsonl
+```
+
+Generate visualizations:
+
+```bash
+python -m calm_delib.plots outputs/mock_fixed.jsonl outputs/mock_adaptive.jsonl
+```
+
+### 6. Research Limitations
+
+- The current implementation is a research prototype.
+- Mock execution does not establish reasoning accuracy.
+- The controller is not an exact implementation of SoftRankPO.
+- Real benchmark evaluation remains necessary.
+- Research conclusions require controlled experiments and reproducible measurements.
