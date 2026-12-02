@@ -1,0 +1,18 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.29s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.63s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.88s/it]
+Traceback (most recent call last):
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/srisaihp_iitp/CALM-Delib/calm_delib/cli.py", line 169, in <module>
+    main()
+  File "/home/srisaihp_iitp/CALM-Delib/calm_delib/cli.py", line 105, in main
+    res = run_item(item['question'], llm, mode, args.budget, args.max_rounds, agents, seed, cal, policy, settings=settings, ablate=args.ablate)
+  File "/home/srisaihp_iitp/CALM-Delib/calm_delib/core.py", line 127, in run_item
+    c = backend.generate(problem, seed=seed + i)
+  File "/home/srisaihp_iitp/CALM-Delib/calm_delib/core.py", line 71, in generate
+    return Candidate(normalize_answer(out),out,max(.001,min(.999,confidence)),int(generated.numel()))
+  File "/home/srisaihp_iitp/CALM-Delib/calm_delib/core.py", line 12, in normalize_answer
+    elif 'FINAL:' in text.upper(): text = re.split('FINAL:', text, flags=re.I)[-1].splitlines()[0]
+IndexError: list index out of range

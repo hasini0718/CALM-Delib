@@ -1,0 +1,24 @@
+==========================================
+SLURM_CLUSTER_NAME = paramaryabhatta
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = iitp
+SLURM_JOB_ID = 122193
+SLURM_JOB_NAME = calm_collect
+SLURM_JOB_NODELIST = ragpu008
+SLURM_JOB_USER = srisaihp_iitp
+SLURM_JOB_UID = 66090
+SLURM_JOB_PARTITION = gpu
+SLURM_TASK_PID = 796820
+SLURM_SUBMIT_DIR = /home/srisaihp_iitp/CALM-Delib
+SLURM_CPUS_ON_NODE = 8
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 796820
+==========================================
+===== COLLECTING CONTROLLER DATA =====
+Saved offline training samples: 3 outputs/raw/controller_pilot.jsonl
+===== COLLECTION COMPLETED =====
+3 outputs/raw/controller_pilot.jsonl

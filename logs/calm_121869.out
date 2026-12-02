@@ -1,0 +1,71 @@
+==========================================
+SLURM_CLUSTER_NAME = paramaryabhatta
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = iitp
+SLURM_JOB_ID = 121869
+SLURM_JOB_NAME = calm_delib
+SLURM_JOB_NODELIST = ragpu006
+SLURM_JOB_USER = srisaihp_iitp
+SLURM_JOB_UID = 66090
+SLURM_JOB_PARTITION = gpu
+SLURM_TASK_PID = 2916777
+SLURM_SUBMIT_DIR = /home/srisaihp_iitp/CALM-Delib
+SLURM_CPUS_ON_NODE = 8
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 2916777
+==========================================
+Tue Dec  1 15:46:33 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.54.14              Driver Version: 550.54.14      CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100 80GB PCIe          Off |   00000000:3B:00.0 Off |                    0 |
+| N/A   33C    P0             64W /  300W |       0MiB /  81920MiB |      2%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA A100 80GB PCIe          Off |   00000000:5E:00.0 Off |                    0 |
+| N/A   57C    P0             80W /  300W |       0MiB /  81920MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+Python: 3.10.22 (main, Oct 29 2026, 20:33:25) [GCC 14.3.0] | CUDA: True | Device: NVIDIA A100 80GB PCIe
+
+[EXEC] /home/srisaihp_iitp/.conda/envs/calm_delib/bin/python -m calm_delib.cli calibrate --backend hf --model Qwen/Qwen2.5-3B-Instruct --dataset gsm8k --split calibration --limit 60 --seed 42 --calibration outputs/summaries/calibrator_hf.json --output outputs/raw/cal_preds_hf.jsonl
+[ERROR] Command failed! Check outputs/logs/experiments_hf.log
+iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1696, in load_dataset
+    builder_instance = load_dataset_builder(
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1323, in load_dataset_builder
+    dataset_module = dataset_module_factory(
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1215, in dataset_module_factory
+    raise e1 from None
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1157, in dataset_module_factory
+    raise ConnectionError(f"Couldn't reach '{path}' on the Hub ({e.__class__.__name__})") from e
+ConnectionError: Couldn't reach 'openai/gsm8k' on the Hub (OfflineModeIsEnabled)
+
+
+[ABLATION] /home/srisaihp_iitp/.conda/envs/calm_delib/bin/python -m calm_delib.cli run --config configs/calm_delib.yaml --backend hf --model Qwen/Qwen2.5-3B-Instruct --dataset gsm8k --split test --mode heuristic --ablate none --limit 60 --seed 42 --calibration outputs/summaries/calibrator_hf.json --checkpoint outputs/summaries/controller_hf.pkl --output outputs/raw/ablation_hf_full_calm-delib_heuristic_s42.jsonl
+iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1696, in load_dataset
+    builder_instance = load_dataset_builder(
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1323, in load_dataset_builder
+    dataset_module = dataset_module_factory(
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1215, in dataset_module_factory
+    raise e1 from None
+  File "/home/srisaihp_iitp/.conda/envs/calm_delib/lib/python3.10/site-packages/datasets/load.py", line 1157, in dataset_module_factory
+    raise ConnectionError(f"Couldn't reach '{path}' on the Hub ({e.__class__.__name__})") from e
+ConnectionError: Couldn't reach 'openai/gsm8k' on the Hub (OfflineModeIsEnabled)
+
+[DONE] Generated publication figures in figures/
