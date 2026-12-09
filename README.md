@@ -51,3 +51,9 @@ All metrics below come from synthetic mock-backend execution (3 seeds, 20 items 
 Note on mock ablations: Removing individual heuristic features (Disagreement, Budget State, Confidence, or VERIFY action) yielded identical mock metrics (51.67% accuracy, 72.0 tokens, 3.00 rounds, 0.00 verify rate), so individual component contributions remain empirically unvalidated until evaluated on a real LLM backend.
 
 Diagnostic plots generated from the synthetic mock-backend summaries (main_aggregated_mock.csv and blations_mock.csv) are saved under igures/fig2_dataset_accuracy.png through igures/fig6_reliability_diagram.png alongside igures/fig1_architecture.png.
+
+## PARAM RUDRA Benchmark Results (`Qwen/Qwen2.5-3B-Instruct` on `gsm8k`)
+
+<!-- RESULTS_START -->
+Pending completion of Slurm job `124626` (3 seeds: `42`, `43`, `44`; `100` calibration / `200` train / `200` eval items). Run `experiments/export_tables.py` after job completion to populate summary tables.
+<!-- RESULTS_END -->

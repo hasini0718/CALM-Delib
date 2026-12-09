@@ -25,3 +25,7 @@ outputs/*
 # Python cache
 __pycache__/
 *.py[cod]
+
+# Mock / pilot artifacts
+outputs/summaries/*mock*
+figures/mock_validation/
