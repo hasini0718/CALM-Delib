@@ -96,3 +96,51 @@ python -m unittest discover -s tests -v
 ## Experimental Status
 
 Only mock-backend software smoke tests have been validated. No real Qwen2.5-3B-Instruct inference or GSM8K/SVAMP benchmark evaluation has been completed. The model weights are cached, but the compute environment lacked the required PyTorch and Transformers runtime. Mock metrics are synthetic validation outputs, not real LLM performance results.
+
+## CLI Modes and Analysis
+
+Available --mode options for python -m calm_delib.cli run:
+- single: Single-agent baseline (1 round, no deliberation)
+- fixed: Fixed multi-round multi-agent deliberation
+- heuristic: Confidence- and budget-aware heuristic controller (CONTINUE / VERIFY / STOP)
+- learned: SoftRankPO-inspired rank-preference controller
+
+Analyze generated JSONL outputs with: python -m calm_delib.cli analyze --input outputs/smoke.jsonl
+
+## Synthetic Mock-Backend Validation Summary
+
+All metrics below come from synthetic mock-backend execution (3 seeds, 20 items per seed) and validate end-to-end software execution only, not real LLM benchmark performance:
+
+| Mode | Accuracy | Avg Tokens | Avg Rounds | ECE | Brier |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| single | 38.33% | 8.0 | 1.00 | 0.1452 | 0.2519 |
+| fixed | 51.67% | 72.0 | 3.00 | 0.0577 | 0.2481 |
+| heuristic | 51.67% | 72.0 | 3.00 | 0.0577 | 0.2481 |
+| learned | 65.00% | 33.2 | 1.38 | 0.1471 | 0.2438 |
+
+Note on mock ablations: Removing individual heuristic features (Disagreement, Budget State, Confidence, or VERIFY action) yielded identical mock metrics (51.67% accuracy, 72.0 tokens, 3.00 rounds, 0.00 verify rate), so individual component contributions remain empirically unvalidated until evaluated on a real LLM backend.
+
+
+## CLI Modes and Analysis
+
+Available --mode options for python -m calm_delib.cli run:
+- single: Single-agent baseline (1 round, no deliberation)
+- fixed: Fixed multi-round multi-agent deliberation
+- heuristic: Confidence- and budget-aware heuristic controller (CONTINUE / VERIFY / STOP)
+- learned: SoftRankPO-inspired rank-preference controller
+
+Analyze generated JSONL outputs with: python -m calm_delib.cli analyze --input outputs/smoke.jsonl
+
+## Synthetic Mock-Backend Validation Summary
+
+All metrics below come from synthetic mock-backend execution (3 seeds, 20 items per seed) and validate end-to-end software execution only, not real LLM benchmark performance:
+
+| Mode | Accuracy | Avg Tokens | Avg Rounds | ECE | Brier |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| single | 38.33% | 8.0 | 1.00 | 0.1452 | 0.2519 |
+| fixed | 51.67% | 72.0 | 3.00 | 0.0577 | 0.2481 |
+| heuristic | 51.67% | 72.0 | 3.00 | 0.0577 | 0.2481 |
+| learned | 65.00% | 33.2 | 1.38 | 0.1471 | 0.2438 |
+
+Note on mock ablations: Removing individual heuristic features (Disagreement, Budget State, Confidence, or VERIFY action) yielded identical mock metrics (51.67% accuracy, 72.0 tokens, 3.00 rounds, 0.00 verify rate), so individual component contributions remain empirically unvalidated until evaluated on a real LLM backend.
+
