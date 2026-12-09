@@ -30,3 +30,13 @@ Final metrics are exported by `experiments/export_tables.py` from `calibrator_hf
 * **Offline Hugging Face Constraints:** Runs require pre-cached model weights and dataset files on PARAM RUDRA when offline flags are active.
 * **3B Model Capacity & Multi-Step Arithmetic:** Multi-step chain-of-thought math on `gsm8k` remains sensitive to formatting, intermediate arithmetic slips, and calibration thresholds.
 * **Post-Run Workflow:** Once job 124626 finishes, run `experiments/export_tables.py`, run the `unittest` suite, verify `git status`, and commit/push the populated summary artifacts.
+
+## PARAM RUDRA 3-Seed Benchmark (`Qwen/Qwen2.5-3B-Instruct` on `gsm8k`)
+
+- **Cluster & Job:** PARAM RUDRA Slurm job `124626` (`run_param_rudra.sh`), `calm_delib` Conda environment, offline Hugging Face cache (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`), config `configs/calm_delib.yaml`.
+- **Evaluation Setup:** `Qwen/Qwen2.5-3B-Instruct` on `gsm8k` across seeds `42`, `43`, and `44` (`100` calibration, `200` train, `200` eval items), followed by controller ablations (`200` eval items) and figure generation (`calm_delib/plots.py --backend hf --output figures`).
+- **Summary & Report Artifacts:** `outputs/summaries/tables_hf.md` (injected into `README.md` between `<!-- RESULTS_START -->` and `<!-- RESULTS_END -->` via `experiments/export_tables.py`), paired with publication figures `fig1_architecture.png` through `fig6_reliability_diagram.png`.
+- **Pending Values (Populate After Job `124626` Completes):**
+  - Temperature scaling parameter ($T$): `PENDING`
+  - Main multi-seed benchmark metrics (accuracy, average tokens, average rounds, verify calls, ECE, Brier): `PENDING`
+  - Controller ablation metrics: `PENDING`
