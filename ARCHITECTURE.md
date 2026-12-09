@@ -81,3 +81,8 @@ This repository represents a runnable research prototype, not a completed empiri
 Mock experiments validate software execution and pipeline behavior. Real benchmark performance and research claims require further experiments.
 
 See [README.md](README.md) for installation, execution instructions, limitations, and future research milestones.
+## Backend & Reporting Pipeline
+
+- **Hugging Face Backend (`--backend hf`):** Runs `Qwen/Qwen2.5-3B-Instruct` on `gsm8k` across seeds `42`, `43`, and `44` (`100` calibration, `200` train, `200` eval) with offline Hugging Face mode on PARAM RUDRA.
+- **Strategies & Actions:** Uses deliberation strategies (`PERSIST`, `REFINE`, `CONCEDE`) paired with controller actions (`CONTINUE`, `VERIFY`, `STOP`).
+- **Table Export (`experiments/export_tables.py`):** Reads `calibrator_hf.json`, `main_aggregated_hf.json`, and `ablations_hf.json` to generate `outputs/summaries/tables_hf.md` and `outputs/summaries/tables_hf.tex`, updating `README.md` between `<!-- RESULTS_START -->` and `<!-- RESULTS_END -->`.

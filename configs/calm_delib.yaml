@@ -14,3 +14,12 @@ verify_confidence: 0.68
 verify_disagreement: 0.34
 cost_weight: 0.015
 verify_cost_weight: 0.003
+
+# PARAM RUDRA multi-seed & HF backend reference settings
+backend: hf
+offline_hf: true
+seeds: [42, 43, 44]
+splits:
+  calibration: 100
+  train: 200
+  eval: 200
