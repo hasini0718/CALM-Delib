@@ -15,3 +15,12 @@ __pycache__/
 
 # Logs
 *.log
+# Local Python environment
+.venv311/
+
+# Generated experiment outputs
+outputs/
+
+# Python cache
+__pycache__/
+*.py[cod]

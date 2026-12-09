@@ -78,65 +78,114 @@ def consensus(candidates,calibrator=None):
         score[a]=score.get(a,0)+max(.001,w)
     return max(score,key=score.get) if score else ''
 
-def features(candidates, spent, budget, prev_answer=None, calibrator=None):
-    answers=[normalize_answer(c.answer) for c in candidates]
-    n=len(answers)
-    d=1-max(Counter(answers).values())/n
-    cs=[calibrator(c.raw_conf) if calibrator else c.raw_conf for c in candidates]
-    winner=consensus(candidates,calibrator)
-    return [sum(cs)/n, d, float(prev_answer is not None and winner!=prev_answer), max(0.,(budget-spent)/max(1,budget))]
+def features(candidates, spent, budget, prev_answer=None, calibrator=None, ablate='none'):
+    answers = [normalize_answer(c.answer) for c in candidates]
+    n = len(answers)
+    d = 1 - max(Counter(answers).values()) / n
+    cs = [calibrator(c.raw_conf) if calibrator else c.raw_conf for c in candidates]
+    winner = consensus(candidates, calibrator)
+    conf_feat = 0.5 if ablate == 'no_conf' else sum(cs) / n
+    dis_feat = 0.0 if ablate == 'no_disagree' else d
+    bud_feat = 1.0 if ablate == 'no_budget' else max(0., (budget - spent) / max(1, budget))
+    return [conf_feat, dis_feat, float(prev_answer is not None and winner != prev_answer), bud_feat]
 
 def agent_action(candidate, other_candidates, calibrator=None):
-    peers=[c for c in other_candidates if c is not candidate]
-    if not peers:return 'PERSIST'
-    strongest=max(peers,key=lambda c: calibrator(c.raw_conf) if calibrator else c.raw_conf)
-    own=calibrator(candidate.raw_conf) if calibrator else candidate.raw_conf
-    peer=calibrator(strongest.raw_conf) if calibrator else strongest.raw_conf
-    if normalize_answer(strongest.answer)!=normalize_answer(candidate.answer) and peer>own+.12:return 'CONCEDE'
-    return 'PERSIST' if own>=.85 and all(normalize_answer(p.answer)==normalize_answer(candidate.answer) for p in peers) else 'REFINE'
+    peers = [c for c in other_candidates if c is not candidate]
+    if not peers:
+        return 'PERSIST'
+    strongest = max(peers, key=lambda c: calibrator(c.raw_conf) if calibrator else c.raw_conf)
+    own = calibrator(candidate.raw_conf) if calibrator else candidate.raw_conf
+    peer = calibrator(strongest.raw_conf) if calibrator else strongest.raw_conf
+    if normalize_answer(strongest.answer) != normalize_answer(candidate.answer) and peer > own + .12:
+        return 'CONCEDE'
+    return 'PERSIST' if own >= .85 and all(normalize_answer(p.answer) == normalize_answer(candidate.answer) for p in peers) else 'REFINE'
 
-def decide(feat, mode='heuristic', policy=None, stop_confidence=.86, stop_disagreement=.01, verify_confidence=.68, verify_disagreement=.34):
-    conf,d,change,remaining=feat
-    if remaining<=.01:return 'STOP'
-    if mode=='learned':
-        if policy is None:raise ValueError('Learned mode needs a policy checkpoint')
-        return policy.predict(feat)
-    if d<=stop_disagreement and conf>=stop_confidence and not change:return 'STOP'
-    if d>=verify_disagreement and conf>=verify_confidence:return 'VERIFY'
+def decide(feat, mode='heuristic', policy=None, stop_confidence=.86, stop_disagreement=.01, verify_confidence=.68, verify_disagreement=.34, allow_verify=True):
+    conf, d, change, remaining = feat
+    if remaining <= .01:
+        return 'STOP'
+    if mode == 'learned':
+        if policy is None:
+            raise ValueError('Learned mode needs a policy checkpoint')
+        act = policy.predict(feat)
+        return 'CONTINUE' if (act == 'VERIFY' and not allow_verify) else act
+    if d <= stop_disagreement and conf >= stop_confidence and not change:
+        return 'STOP'
+    if allow_verify and d >= verify_disagreement and conf >= verify_confidence:
+        return 'VERIFY'
     return 'CONTINUE'
 
-def run_item(problem,backend,mode='fixed',budget=12000,max_rounds=3,agents=3,seed=42,calibrator=None,policy=None,settings=None):
+def run_item(problem, backend, mode='fixed', budget=12000, max_rounds=3, agents=3, seed=42, calibrator=None, policy=None, settings=None, ablate='none'):
     """max_rounds counts initial generation as round 1; no gold answer accessible here."""
-    settings=settings or {}
-    started=time.perf_counter();spent=0;verifies=0;history=[]
-    cs=[]
+    settings = settings or {}
+    started = time.perf_counter()
+    spent = 0
+    verifies = 0
+    history = []
+    cs = []
     for i in range(agents):
-        c=backend.generate(problem,seed=seed+i)
-        cs.append(c);spent+=c.tokens
-    initial=consensus(cs,calibrator);prev=None
-    def snapshot(round_number,control):
-        history.append({'round':round_number,'control':control,'consensus':consensus(cs,calibrator),'features':features(cs,spent,budget,prev,calibrator),'tokens':spent,'candidates':[asdict(c) for c in cs]})
-    for round_no in range(1,max_rounds+1):
-        f=features(cs,spent,budget,prev,calibrator)
-        action='CONTINUE' if mode=='fixed' else decide(f,'learned' if mode=='learned' else 'heuristic',policy,**{k:v for k,v in settings.items() if k in ('stop_confidence','stop_disagreement','verify_confidence','verify_disagreement')})
-        if round_no==max_rounds or spent>=budget:action='STOP'
-        snapshot(round_no,action)
-        if action=='STOP':break
-        if action=='VERIFY':
-            # Peer critique only, not a ground-truth oracle / hidden test evaluator.
-            verifies+=1
-            critique=backend.generate(problem+'\nVerify the proposed answer independently: '+consensus(cs,calibrator),action='REFINE',seed=seed+1000+round_no)
-            spent+=critique.tokens
-            if spent>=budget:break
-            peer=critique.reasoning
-        else:peer='; '.join(f'answer {c.answer}, confidence {c.raw_conf:.2f}' for c in cs)
-        prev=consensus(cs,calibrator)
-        updated=[]
-        for i,c in enumerate(cs):
-            meta=agent_action(c,cs,calibrator)
-            if meta=='PERSIST':updated.append(c);continue
-            new=backend.generate(problem,meta,peer,seed+round_no*100+i)
-            if spent+new.tokens>budget:updated.append(c);continue
-            spent+=new.tokens;updated.append(new)
-        cs=updated
-    return {'prediction':consensus(cs,calibrator),'initial_prediction':initial,'tokens':spent,'rounds':len(history),'verify_calls':verifies,'latency_sec':time.perf_counter()-started,'confidence':max([calibrator(c.raw_conf) if calibrator else c.raw_conf for c in cs]),'history':history}
+        c = backend.generate(problem, seed=seed + i)
+        cs.append(c)
+        spent += c.tokens
+    initial = consensus(cs, calibrator)
+    prev = None
+    allow_verify = (ablate != 'no_verify')
+
+    def snapshot(round_number, control):
+        history.append({
+            'round': round_number,
+            'control': control,
+            'consensus': consensus(cs, calibrator),
+            'features': features(cs, spent, budget, prev, calibrator, ablate=ablate),
+            'tokens': spent,
+            'candidates': [asdict(c) for c in cs]
+        })
+
+    for round_no in range(1, max_rounds + 1):
+        f = features(cs, spent, budget, prev, calibrator, ablate=ablate)
+        if mode == 'single' or agents == 1:
+            action = 'STOP'
+        elif mode == 'fixed':
+            action = 'CONTINUE'
+        else:
+            decide_kwargs = {k: v for k, v in settings.items() if k in ('stop_confidence', 'stop_disagreement', 'verify_confidence', 'verify_disagreement')}
+            action = decide(f, 'learned' if mode == 'learned' else 'heuristic', policy, allow_verify=allow_verify, **decide_kwargs)
+        if round_no == max_rounds or spent >= budget:
+            action = 'STOP'
+        snapshot(round_no, action)
+        if action == 'STOP':
+            break
+        if action == 'VERIFY':
+            verifies += 1
+            critique = backend.generate(problem + '\nVerify the proposed answer independently: ' + consensus(cs, calibrator), action='REFINE', seed=seed + 1000 + round_no)
+            spent += critique.tokens
+            if spent >= budget:
+                break
+            peer = critique.reasoning
+        else:
+            peer = '; '.join(f'answer {c.answer}, confidence {c.raw_conf:.2f}' for c in cs)
+        prev = consensus(cs, calibrator)
+        updated = []
+        for i, c in enumerate(cs):
+            meta = agent_action(c, cs, calibrator)
+            if meta == 'PERSIST':
+                updated.append(c)
+                continue
+            new = backend.generate(problem, meta, peer, seed + round_no * 100 + i)
+            if spent + new.tokens > budget:
+                updated.append(c)
+                continue
+            spent += new.tokens
+            updated.append(new)
+        cs = updated
+
+    return {
+        'prediction': consensus(cs, calibrator),
+        'initial_prediction': initial,
+        'tokens': spent,
+        'rounds': len(history),
+        'verify_calls': verifies,
+        'latency_sec': time.perf_counter() - started,
+        'confidence': max([calibrator(c.raw_conf) if calibrator else c.raw_conf for c in cs]),
+        'history': history
+    }
