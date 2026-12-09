@@ -1,5 +1,6 @@
 """Public benchmark loaders (GSM8K, MATH, SVAMP) and deterministic offline smoke exercises."""
 import random
+from pathlib import Path
 
 def _partition_indices(n, split, partition_seed=2026):
     indices = list(range(n))
