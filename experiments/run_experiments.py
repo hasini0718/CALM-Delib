@@ -45,7 +45,7 @@ def main():
     p.add_argument('--train-limit', type=int, default=120)
     p.add_argument('--eval-limit', type=int, default=150)
     p.add_argument('--seeds', nargs='+', type=int, default=[42, 43, 44])
-    p.add_argument('--datasets', nargs='+', default=['gsm8k', 'svamp'])
+    p.add_argument('--datasets', nargs='+', default=['gsm8k', 'math'])
     p.add_argument('--config', default='configs/calm_delib.yaml')
     args = p.parse_args()
 

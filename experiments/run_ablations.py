@@ -22,7 +22,7 @@ def main():
     p = argparse.ArgumentParser(description='Run CALM-Delib component ablations')
     p.add_argument('--backend', choices=['mock', 'hf'], default='hf')
     p.add_argument('--model', default='Qwen/Qwen2.5-3B-Instruct')
-    p.add_argument('--dataset', default='gsm8k')
+    p.add_argument('--dataset', default='math')
     p.add_argument('--eval-limit', type=int, default=150)
     p.add_argument('--seeds', nargs='+', type=int, default=[42, 43, 44])
     p.add_argument('--config', default='configs/calm_delib.yaml')
