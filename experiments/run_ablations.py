@@ -1,4 +1,4 @@
-﻿import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import argparse, csv, json, os, subprocess, sys
 from pathlib import Path
 import numpy as np
@@ -30,6 +30,7 @@ def main():
 
     Path('outputs/raw').mkdir(parents=True, exist_ok=True)
     Path('outputs/summaries').mkdir(parents=True, exist_ok=True)
+    Path('outputs/logs').mkdir(parents=True, exist_ok=True)
     log_file = f"outputs/logs/ablations_{args.backend}.log"
     if os.path.exists(log_file):
         os.remove(log_file)
@@ -63,12 +64,17 @@ def main():
             cmd = [py, '-m', 'calm_delib.cli', 'run', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', ds, '--split', 'test', '--mode', mode, '--ablate', ablate, '--limit', str(args.eval_limit), '--seed', str(seed), '--calibration', cpath, '--checkpoint', ckpt_path, '--output', out_file]
             run_cmd(cmd, log_file)
             rows = load_jsonl(out_file)
+            if not rows:
+                raise RuntimeError(f'No ablation rows produced: {out_file}')
             y = [int(r['correct']) for r in rows]
             c = [float(r['confidence']) for r in rows]
             accs.append(np.mean(y)); toks.append(np.mean([r['tokens'] for r in rows])); rnds.append(np.mean([r['rounds'] for r in rows])); vers.append(np.mean([r['verify_calls'] for r in rows])); eces.append(ece(c, y)); briers.append(brier(c, y))
 
         summary_rows.append({'variant': label, 'mode': mode, 'ablate': ablate, 'dataset': ds, 'accuracy_mean': round(float(np.mean(accs)), 4), 'accuracy_std': round(float(np.std(accs)), 4), 'tokens_mean': round(float(np.mean(toks)), 1), 'tokens_std': round(float(np.std(toks)), 1), 'rounds_mean': round(float(np.mean(rnds)), 2), 'verify_mean': round(float(np.mean(vers)), 2), 'ece_mean': round(float(np.mean(eces)), 4), 'brier_mean': round(float(np.mean(briers)), 4)})
 
+    if not summary_rows:
+        raise RuntimeError('No ablation results were produced; refusing to write empty summaries.')
+    
     out_csv = f"outputs/summaries/ablations_{args.backend}.csv"
     with open(out_csv, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))

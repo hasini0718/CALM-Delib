@@ -1,4 +1,4 @@
-﻿import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import argparse, csv, json, os, subprocess, sys, time
 from pathlib import Path
 import numpy as np
@@ -61,8 +61,8 @@ def main():
     traj_path = f"outputs/raw/controller_traj_{args.backend}.jsonl"
     ckpt_path = f"outputs/summaries/controller_{args.backend}.pkl"
 
-    run_cmd([py, '-m', 'calm_delib.cli', 'calibrate', '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'calibration', '--limit', str(args.cal_limit), '--seed', '42', '--calibration', cal_path, '--output', f"outputs/raw/cal_preds_{args.backend}.jsonl"], log_file)
-    run_cmd([py, '-m', 'calm_delib.cli', 'collect', '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'controller', '--limit', str(args.train_limit), '--seed', '42', '--calibration', cal_path, '--output', traj_path], log_file)
+    run_cmd([py, '-m', 'calm_delib.cli', 'calibrate', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'calibration', '--limit', str(args.cal_limit), '--seed', '42', '--calibration', cal_path, '--output', f"outputs/raw/cal_preds_{args.backend}.jsonl"], log_file)
+    run_cmd([py, '-m', 'calm_delib.cli', 'collect', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'controller', '--limit', str(args.train_limit), '--seed', '42', '--calibration', cal_path, '--output', traj_path], log_file)
     run_cmd([py, '-m', 'calm_delib.cli', 'train', '--input', traj_path, '--checkpoint', ckpt_path, '--seed', '42'], log_file)
 
     modes = ['single', 'fixed', 'heuristic', 'learned']
@@ -76,9 +76,14 @@ def main():
                 cmd = [py, '-m', 'calm_delib.cli', 'run', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', ds, '--split', 'test', '--mode', mode, '--limit', str(args.eval_limit), '--seed', str(seed), '--calibration', cal_path, '--checkpoint', ckpt_path, '--output', out_file]
                 _, wall_sec = run_cmd(cmd, log_file)
                 rows = load_jsonl(out_file)
+                if not rows:
+                    raise RuntimeError(f'No evaluation rows produced: {out_file}')
                 stats = summarize_rows(rows)
                 per_run_records.append({'backend': args.backend, 'model': 'mock' if args.backend == 'mock' else args.model, 'dataset': ds, 'mode': mode, 'seed': seed, 'wall_sec': round(wall_sec, 2), **stats})
 
+    if not per_run_records:
+        raise RuntimeError('No experiment runs completed; refusing to write empty summaries.')
+    
     per_seed_csv = f"outputs/summaries/main_per_seed_{args.backend}.csv"
     with open(per_seed_csv, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(per_run_records[0].keys()))

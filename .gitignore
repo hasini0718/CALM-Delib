@@ -19,7 +19,8 @@ __pycache__/
 .venv311/
 
 # Generated experiment outputs
-outputs/
+outputs/*
+!outputs/summaries/
 
 # Python cache
 __pycache__/
