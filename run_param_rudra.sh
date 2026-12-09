@@ -21,9 +21,9 @@ nvidia-smi || true
 python -c "import torch; print('CUDA:', torch.cuda.is_available(), 'Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
 
 MODEL="Qwen/Qwen2.5-3B-Instruct"
-echo "=== [1/3] MAIN MULTI-SEED BENCHMARK (GSM8K + MATH) ==="
+echo "=== [1/3] MAIN MULTI-SEED BENCHMARK (GSM8K) ==="
 python experiments/run_experiments.py --backend hf --model "$MODEL" --datasets gsm8k --cal-limit 100 --train-limit 200 --eval-limit 200 --seeds 42 43 44 --config configs/calm_delib.yaml
-echo "=== [2/3] CONTROLLER ABLATIONS (MATH) ==="
+echo "=== [2/3] CONTROLLER ABLATIONS (GSM8K) ==="
 python experiments/run_ablations.py --backend hf --model "$MODEL" --dataset gsm8k --eval-limit 200 --seeds 42 43 44 --config configs/calm_delib.yaml
 echo "=== [3/3] GENERATING FINAL PUBLICATION FIGURES ==="
 python calm_delib/plots.py --backend hf --output figures

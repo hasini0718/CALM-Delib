@@ -6,6 +6,26 @@ def fmt_pm(mean, std, is_pct=False, dec=2):
         return f"{mean*100:.{dec}f}% ± {std*100:.{dec}f}%"
     return f"{mean:.{dec}f} ± {std:.{dec}f}"
 
+START_MARKER = "<!-- RESULTS_START -->"
+END_MARKER = "<!-- RESULTS_END -->"
+
+
+def inject_results_into_readme(results_md: str, readme_path: Path = Path("README.md")) -> bool:
+    if not readme_path.exists():
+        return False
+    content = readme_path.read_text(encoding="utf-8")
+    start_idx = content.find(START_MARKER)
+    end_idx = content.find(END_MARKER)
+    if start_idx == -1 or end_idx == -1 or end_idx <= start_idx:
+        return False
+    inner_start = start_idx + len(START_MARKER)
+    replacement = f"\n{results_md.strip()}\n"
+    updated = content[:inner_start] + replacement + content[end_idx:]
+    if updated != content:
+        readme_path.write_text(updated, encoding="utf-8")
+    return True
+
+
 def main():
     main_path = Path("outputs/summaries/main_aggregated_hf.json")
     abl_path = Path("outputs/summaries/ablations_hf.json")
@@ -50,7 +70,9 @@ def main():
         lines.append("")
 
     out = Path("outputs/summaries/tables_hf.md")
-    out.write_text("\n".join(lines), encoding="utf-8")
+    rendered = "\n".join(lines)
+    out.write_text(rendered, encoding="utf-8")
+    inject_results_into_readme(rendered)
     print(out.read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
