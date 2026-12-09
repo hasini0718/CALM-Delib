@@ -97,3 +97,22 @@ class TestReadmeInjection(unittest.TestCase):
             self.assertTrue(export_tables.inject_results_into_readme(block, readme))
             second = readme.read_text(encoding="utf-8")
             self.assertEqual(first, second)
+
+
+class TestReadmeInjection(unittest.TestCase):
+    def test_idempotent_injection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            readme = Path(tmp) / "README.md"
+            readme.write_text(
+                "# CALM-Delib\n\n<!-- RESULTS_START -->\nold\n<!-- RESULTS_END -->\n",
+                encoding="utf-8",
+            )
+            block = "## 1. Main Multi-Seed Benchmark\n\n| Mode | Acc |\n| :--- | :---: |\n| heuristic | 70.00% |\n"
+            self.assertTrue(export_tables.inject_results_into_readme(block, readme))
+            first = readme.read_text(encoding="utf-8")
+            self.assertIn("heuristic | 70.00%", first)
+            self.assertNotIn("old", first)
+
+            self.assertTrue(export_tables.inject_results_into_readme(block, readme))
+            second = readme.read_text(encoding="utf-8")
+            self.assertEqual(first, second)
