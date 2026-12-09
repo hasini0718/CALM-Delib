@@ -92,3 +92,7 @@ python -m unittest discover -s tests -v
 - The learned controller is a SoftRankPO-inspired proxy, not an exact implementation of the original method.
 - Real benchmark evaluation and further validation are still required.
 
+
+## Experimental Status
+
+Only mock-backend software smoke tests have been validated. No real Qwen2.5-3B-Instruct inference or GSM8K/SVAMP benchmark evaluation has been completed. The model weights are cached, but the compute environment lacked the required PyTorch and Transformers runtime. Mock metrics are synthetic validation outputs, not real LLM performance results.
