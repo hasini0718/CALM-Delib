@@ -44,5 +44,6 @@ python experiments/run_ablations.py \
 
 python experiments/export_tables.py --tag extended
 python calm_delib/plots.py --backend hf --tag extended --output figures_extended
+python experiments/finalize_extended_report.py
 
 echo "===== EXTENDED BENCHMARKS COMPLETE ====="
