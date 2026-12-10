@@ -36,3 +36,8 @@ outputs/summaries/controller_hf.pkl
 *.zip
 outputs/raw/
 outputs/logs/
+
+# Submission archives and transient Slurm logs
+*.zip
+outputs/raw/
+outputs/logs/
