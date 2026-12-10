@@ -96,3 +96,64 @@ def mock_items(limit=12):
     for i in range(limit):
         a, b = i + 2, (i * 2) + 3
         yield {'id': f'smoke-{i}', 'question': f'Calculate {a} + {b}.', 'gold': str(a + b)}
+
+
+def load_aime(split='test', limit=None, seed=42):
+    """Load AIME 2024 evaluation problems. This dataset is evaluation-only."""
+    if split != 'test':
+        raise ValueError("AIME loader is evaluation-only; use split='test'.")
+
+    try:
+        from datasets import load_dataset
+    except ImportError as e:
+        raise RuntimeError('Install requirements-llm.txt for dataset downloads') from e
+
+    ds = load_dataset('HuggingFaceH4/aime_2024', split='train')
+    indices = list(range(len(ds)))
+    if limit is not None:
+        random.Random(seed).shuffle(indices)
+        indices = indices[:limit]
+
+    for i in indices:
+        row = ds[i]
+        yield {
+            'id': f'aime2024/test/{row.get("id", i)}',
+            'question': str(row['problem']).strip(),
+            'gold': str(row['answer']).strip(),
+            'source': 'AIME 2024',
+        }
+
+
+def load_amc(split='test', limit=None, seed=42):
+    """Load AMC competition problems. This dataset is evaluation-only."""
+    if split != 'test':
+        raise ValueError("AMC loader is evaluation-only; use split='test'.")
+
+    try:
+        from datasets import load_dataset
+    except ImportError as e:
+        raise RuntimeError('Install requirements-llm.txt for dataset downloads') from e
+
+    ds = load_dataset('zhiyuanhucs/amc_23-24-25', split='train')
+    selected = []
+
+    for i, row in enumerate(ds):
+        exam = str(row.get('exam_type', '')).upper()
+        source = str(row.get('source', '')).upper()
+        if 'AMC' not in exam and 'AMC' not in source:
+            continue
+        selected.append((i, row))
+
+    if limit is not None:
+        random.Random(seed).shuffle(selected)
+        selected = selected[:limit]
+
+    for i, row in selected:
+        solution = str(row.get('solution', '')).strip()
+        gold = extract_boxed(solution) if '\\boxed{' in solution else solution
+        yield {
+            'id': f'amc/test/{i}',
+            'question': str(row['problem']).strip(),
+            'gold': gold,
+            'source': str(row.get('source', 'AMC')),
+        }

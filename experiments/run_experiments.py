@@ -47,25 +47,27 @@ def main():
     p.add_argument('--seeds', nargs='+', type=int, default=[42, 43, 44])
     p.add_argument('--datasets', nargs='+', default=['gsm8k', 'math'])
     p.add_argument('--config', default='configs/calm_delib.yaml')
+    p.add_argument('--tag', default='', help='Optional suffix tag for output files')
     args = p.parse_args()
+    suffix = f"{args.backend}_{args.tag}" if args.tag else args.backend
 
     Path('outputs/raw').mkdir(parents=True, exist_ok=True)
     Path('outputs/summaries').mkdir(parents=True, exist_ok=True)
     Path('outputs/logs').mkdir(parents=True, exist_ok=True)
-    log_file = f"outputs/logs/experiments_{args.backend}.log"
+    log_file = f"outputs/logs/experiments_{suffix}.log"
     if os.path.exists(log_file):
         os.remove(log_file)
 
     py = sys.executable
-    cal_path = f"outputs/summaries/calibrator_{args.backend}.json"
-    traj_path = f"outputs/raw/controller_traj_{args.backend}.jsonl"
-    ckpt_path = f"outputs/summaries/controller_{args.backend}.pkl"
+    cal_path = f"outputs/summaries/calibrator_{suffix}.json"
+    traj_path = f"outputs/raw/controller_traj_{suffix}.jsonl"
+    ckpt_path = f"outputs/summaries/controller_{suffix}.pkl"
 
-    cal_preds_path = f"outputs/raw/cal_preds_{args.backend}.jsonl"
+    cal_preds_path = f"outputs/raw/cal_preds_{suffix}.jsonl"
     if os.path.exists(cal_path) and os.path.exists(cal_preds_path) and len(load_jsonl(cal_preds_path)) >= args.cal_limit:
         print(f"\n[SKIP] Reusing existing calibration {cal_path}", flush=True)
     else:
-        cal_preds_path = f"outputs/raw/cal_preds_{args.backend}.jsonl"
+        cal_preds_path = f"outputs/raw/cal_preds_{suffix}.jsonl"
         if os.path.exists(cal_path) and os.path.exists(cal_preds_path) and len(load_jsonl(cal_preds_path)) >= args.cal_limit:
             print("\n[SKIP] Reusing calibration", cal_path, flush=True)
         else:
@@ -86,7 +88,7 @@ def main():
     for ds in datasets:
         for mode in modes:
             for seed in args.seeds:
-                out_file = f"outputs/raw/{args.backend}_{ds}_{mode}_seed{seed}.jsonl"
+                out_file = f"outputs/raw/{suffix}_{ds}_{mode}_seed{seed}.jsonl"
                 cmd = [py, '-m', 'calm_delib.cli', 'run', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', ds, '--split', 'test', '--mode', mode, '--limit', str(args.eval_limit), '--seed', str(seed), '--calibration', cal_path, '--checkpoint', ckpt_path, '--output', out_file]
                 if os.path.exists(out_file) and len(load_jsonl(out_file)) >= args.eval_limit:
                     print(f"\n[SKIP] Reusing existing {out_file}", flush=True)
@@ -106,7 +108,7 @@ def main():
     if not per_run_records:
         raise RuntimeError('No experiment runs completed; refusing to write empty summaries.')
     
-    per_seed_csv = f"outputs/summaries/main_per_seed_{args.backend}.csv"
+    per_seed_csv = f"outputs/summaries/main_per_seed_{suffix}.csv"
     with open(per_seed_csv, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(per_run_records[0].keys()))
         writer.writeheader(); writer.writerows(per_run_records)
@@ -122,11 +124,11 @@ def main():
                 agg[f"{k}_std"] = round(float(np.std(vals)), 4)
             aggregated.append(agg)
 
-    agg_csv = f"outputs/summaries/main_aggregated_{args.backend}.csv"
+    agg_csv = f"outputs/summaries/main_aggregated_{suffix}.csv"
     with open(agg_csv, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(aggregated[0].keys()))
         writer.writeheader(); writer.writerows(aggregated)
-    with open(f"outputs/summaries/main_aggregated_{args.backend}.json", 'w', encoding='utf-8') as f:
+    with open(f"outputs/summaries/main_aggregated_{suffix}.json", 'w', encoding='utf-8') as f:
         json.dump(aggregated, f, indent=2)
     print(f"\n[DONE] Saved summaries to {agg_csv} and {per_seed_csv}")
 

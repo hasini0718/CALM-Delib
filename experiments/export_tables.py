@@ -41,10 +41,15 @@ def inject_results_into_readme(results_md, path=Path("README.md")):
     return True
 
 
-def main():
-    main_path = Path("outputs/summaries/main_aggregated_hf.json")
-    abl_path = Path("outputs/summaries/ablations_hf.json")
-    cal_path = Path("outputs/summaries/calibrator_hf.json")
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="")
+    args = ap.parse_args(argv if argv is not None else [])
+    suffix = f"hf_{args.tag}" if args.tag else "hf"
+    main_path = Path(f"outputs/summaries/main_aggregated_{suffix}.json")
+    abl_path = Path(f"outputs/summaries/ablations_{suffix}.json")
+    cal_path = Path(f"outputs/summaries/calibrator_{suffix}.json")
 
     lines = ["# PARAM RUDRA GPU Benchmark Results (Qwen2.5-3B-Instruct)\n"]
 
@@ -57,7 +62,10 @@ def main():
     if main_path.exists():
         rows = load_rows(main_path)
         lines.append("## 1. Main Multi-Seed Benchmark")
-        lines.append("3 seeds (42, 43, 44); 4 evaluation items per seed; 12 items per dataset and mode.\n")
+        n_seeds = rows[0].get("seeds", 3) if rows else 3
+        n_items = rows[0].get("items_per_seed", "N/A") if rows else "N/A"
+        total = n_seeds * n_items if isinstance(n_items, int) else "N/A"
+        lines.append(f"{n_seeds} seeds; {n_items} evaluation items per seed ({total} items per dataset and mode).\n")
         lines.append("| Dataset | Mode | Accuracy | Avg Tokens | Avg Rounds | Verify Calls | ECE | Brier |")
         lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
         for r in rows:
@@ -76,7 +84,11 @@ def main():
     if abl_path.exists():
         rows = load_rows(abl_path)
         lines.append("## 2. Controller Feature and Action Ablations")
-        lines.append("3 seeds; 3 evaluation items per seed; 9 items per ablation variant (GSM8K).")
+        n_seeds = rows[0].get("seeds", 3) if rows else 3
+        n_items = rows[0].get("items_per_seed", "N/A") if rows else "N/A"
+        ds_name = rows[0].get("dataset", "unknown").upper() if rows else "UNKNOWN"
+        total = n_seeds * n_items if isinstance(n_items, int) else "N/A"
+        lines.append(f"{n_seeds} seeds; {n_items} evaluation items per seed ({total} items per ablation variant on {ds_name}).")
         lines.append("Accuracy and token values are mean ± standard deviation; other columns show means only.\n")
         lines.append("| Ablation | Accuracy | Avg Tokens | Avg Rounds | Verify Calls | ECE | Brier |")
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
@@ -93,11 +105,13 @@ def main():
         lines.append("")
 
     rendered = "\n".join(lines)
-    out = Path("outputs/summaries/tables_hf.md")
+    out = Path(f"outputs/summaries/tables_{suffix}.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(rendered, encoding="utf-8")
-    inject_results_into_readme(rendered)
+    if not args.tag:
+        inject_results_into_readme(rendered)
     print(rendered)
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:])

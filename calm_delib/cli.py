@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 from .core import MockBackend, HFBackend, run_item, correct
-from .data import load_gsm8k, load_math, load_svamp, mock_items
+from .data import load_gsm8k, load_math, load_svamp, load_aime, load_amc, mock_items
 from .learning import TemperatureCalibrator, Controller, ece, brier
 
 def items(args):
@@ -18,6 +18,10 @@ def items(args):
         return list(load_math(args.split, args.limit, args.seed))
     if args.dataset == 'svamp':
         return list(load_svamp(args.split, args.limit, args.seed))
+    if args.dataset == 'aime':
+        return list(load_aime(args.split, args.limit, args.seed))
+    if args.dataset == 'amc':
+        return list(load_amc(args.split, args.limit, args.seed))
     raise ValueError(f"Unsupported dataset: {args.dataset}")
 
 def backend(args):
@@ -65,7 +69,7 @@ def main(argv=None):
     p.add_argument('command', choices=['run', 'calibrate', 'collect', 'train', 'analyze'])
     p.add_argument('--config', default=None)
     p.add_argument('--backend', choices=['mock', 'hf'], default='mock')
-    p.add_argument('--dataset', choices=['mock', 'gsm8k', 'math', 'svamp'], default='gsm8k')
+    p.add_argument('--dataset', choices=['mock', 'gsm8k', 'math', 'svamp', 'aime', 'amc'], default='gsm8k')
     p.add_argument('--model', default='Qwen/Qwen2.5-3B-Instruct')
     p.add_argument('--split', choices=['controller', 'calibration', 'dev', 'test'], default='dev')
     p.add_argument('--mode', choices=['single', 'fixed', 'heuristic', 'learned'], default='heuristic')

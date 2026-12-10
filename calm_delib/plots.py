@@ -157,12 +157,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--backend', default='hf')
     p.add_argument('--output', default='figures')
+    p.add_argument('--tag', default='')
     args = p.parse_args()
+    suffix = f"{args.backend}_{args.tag}" if args.tag else args.backend
     Path(args.output).mkdir(parents=True, exist_ok=True)
     draw_architecture(args.output)
-    plot_main_results(f"outputs/summaries/main_aggregated_{args.backend}.json", args.output)
-    plot_ablations(f"outputs/summaries/ablations_{args.backend}.json", args.output)
-    plot_reliability(f"outputs/raw/{args.backend}_*_seed42.jsonl", args.output)
+    plot_main_results(f"outputs/summaries/main_aggregated_{suffix}.json", args.output)
+    plot_ablations(f"outputs/summaries/ablations_{suffix}.json", args.output)
+    plot_reliability(f"outputs/raw/{suffix}_*_seed42.jsonl", args.output)
     print(f"[DONE] Generated publication figures in {args.output}/")
 
 if __name__ == '__main__':

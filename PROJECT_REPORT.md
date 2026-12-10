@@ -94,3 +94,147 @@ python -m unittest discover -s tests -v
 ```
 
 The mock backend is intended for software smoke testing only; mock outputs are synthetic and are not part of the real Hugging Face benchmark.
+
+## 9. Research Gaps and Motivation
+
+The base paper, MPDF, investigates collaborative deliberation among
+multiple language-model agents using a learned meta-policy. CALM-Delib
+builds on this direction by investigating confidence-calibrated,
+budget-aware control of multi-agent deliberation.
+
+The following research questions motivate this project:
+
+1. **Confidence calibration:** How can confidence estimates be calibrated
+   before they are used to decide whether further deliberation is needed?
+2. **Adaptive computation:** Can a controller reduce unnecessary
+   multi-agent reasoning while maintaining answer quality?
+3. **Disagreement-aware decisions:** How should disagreement between
+   agents influence the decision to continue, stop, or request verification?
+4. **Budget awareness:** How can deliberation decisions account for
+   computational cost as well as answer quality?
+5. **Evaluation across tasks:** Do the observed effects generalize across
+   mathematical reasoning and other benchmark categories?
+
+These are the questions investigated by our extension. They should not
+be interpreted as claims that the base paper does not address multi-agent
+collaboration or learned deliberation policies.
+
+## 10. Problem Statement
+
+Multi-agent deliberation can improve reasoning by allowing multiple
+language-model agents to propose and refine solutions. However, additional
+reasoning rounds consume tokens and computational resources. Continuing
+deliberation when the current answer is already reliable may waste budget,
+while stopping too early may preserve an incorrect answer.
+
+CALM-Delib investigates the design of a controller that uses calibrated
+confidence, disagreement signals, and budget-related state information
+to select deliberation actions.
+
+The controller considers three actions:
+
+- PERSIST: continue deliberation.
+- REFINE: revise or improve the current solution.
+- CONCEDE: stop deliberation and accept the current outcome.
+
+A separate control decision determines whether to continue, verify, or
+stop. The objective is to study the trade-off between answer accuracy,
+calibration quality, token consumption, and deliberation cost.
+
+## 11. Three Major Contributions
+
+The project investigates the following three contributions:
+
+1. **Confidence-calibrated deliberation:** Incorporating temperature-scaled
+   confidence estimates into the deliberation-control process, so that
+   decisions are informed by calibrated rather than only raw confidence.
+
+2. **Budget- and disagreement-aware control:** Using confidence,
+   inter-agent disagreement, and budget-related state features to study
+   when additional reasoning is worthwhile.
+
+3. **Comparative evaluation and component analysis:** Evaluating single-agent,
+   fixed-round, heuristic, and learned deliberation strategies, together
+   with component-wise ablations measuring their effects on accuracy,
+   calibration, token usage, and reasoning rounds.
+
+These contributions describe the implemented project direction.
+Their effectiveness must be established by the reported experiments;
+they are not claims of proven superiority over the base paper.
+
+## 12. Proposed Methodology
+
+CALM-Delib uses a multi-agent deliberation pipeline with three agents and
+a maximum of three reasoning rounds. Each agent generates a candidate
+solution, after which the controller evaluates the current deliberation
+state.
+
+The system uses the following information:
+
+- Candidate answers and their confidence estimates.
+- Agreement or disagreement between agent candidates.
+- The number of deliberation rounds already used.
+- The remaining token budget.
+- Calibrated confidence obtained from a temperature-scaling procedure.
+
+The deliberation controller selects among PERSIST, REFINE, and CONCEDE.
+The separate control mechanism determines whether deliberation continues,
+verification is requested, or the process stops.
+
+The experimental comparison includes four modes:
+
+1. Single-agent generation.
+2. Fixed-round multi-agent deliberation.
+3. Heuristic adaptive deliberation.
+4. Learned adaptive deliberation.
+
+The evaluation records answer accuracy, average generated tokens,
+average deliberation rounds, verification calls, latency, expected
+calibration error (ECE), and Brier score.
+
+## 13. Extended Benchmark Evaluation Plan
+
+The extended evaluation pipeline supports five datasets:
+
+- GSM8K: grade-school mathematical reasoning.
+- MATH: competition-level mathematical problem solving.
+- SVAMP: arithmetic word problems.
+- AIME 2024: advanced mathematical competition problems.
+- AMC: American Mathematics Competitions problems.
+
+Calibration and controller training use the GSM8K training partition.
+The additional competition datasets are reserved for evaluation.
+
+The initial extended run is configured for three random seeds
+(42, 43, and 44), four controller modes, and up to ten evaluation
+examples per dataset per seed. This is an initial cross-dataset
+evaluation, not a substitute for a full-scale benchmark reproduction.
+
+Results from datasets that cannot be loaded or evaluated must be
+reported as unavailable, not as zero accuracy. Dataset versions,
+evaluation sample counts, and any exclusions must be recorded.
+
+The architecture diagram is provided in the figures directory.
+Hardware details and software versions must be populated from the
+actual Slurm execution environment; they must not be estimated.
+
+## 14. Experimental Status and Provenance
+
+To prevent conflating preliminary or queued runs with completed benchmarks,
+all artifacts are separated by execution tag:
+
+- **Completed baseline run (`hf` tag, Slurm Job `124776`):**
+  - Covers GSM8K and MATH (4 evaluation items per seed across seeds 42, 43, 44)
+    and 7-variant GSM8K ablations (3 items per seed).
+  - Stored in `outputs/summaries/main_aggregated_hf.*`,
+    `outputs/summaries/ablations_hf.*`, `outputs/summaries/tables_hf.md`,
+    and `figures/`.
+- **Queued extended multi-dataset run (`hf_extended` tag, Slurm Job `125071`):**
+  - Covers GSM8K, MATH, SVAMP, AIME 2024, and AMC (10 evaluation items per
+    seed across seeds 42, 43, 44) plus 12-variant heuristic and learned
+    ablations on MATH (10 items per seed).
+  - Configured to write exclusively to `outputs/summaries/*_hf_extended.*`,
+    `outputs/summaries/tables_hf_extended.md`, and `figures_extended/`.
+  - Results for SVAMP, AIME 2024, AMC, and the extended ablations remain
+    **pending** until Slurm Job `125071` completes and must not be reported
+    as zero or estimated beforehand.
