@@ -30,3 +30,4 @@ __pycache__/
 outputs/summaries/*mock*
 figures/mock_validation/
 outputs/summaries/controller_hf.pkl
+/logs/
