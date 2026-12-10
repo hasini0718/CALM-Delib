@@ -33,7 +33,7 @@ def inject_results_into_readme(results_md, path=Path("README.md")):
         return False
 
     inner_start = start + len(START_MARKER)
-    updated = content[:inner_start] + "\\n" + results_md.strip() + "\\n" + content[end:]
+    updated = content[:inner_start] + "\n" + results_md.strip() + "\n" + content[end:]
 
     if updated != content:
         path.write_text(updated, encoding="utf-8")

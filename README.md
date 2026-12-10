@@ -27,7 +27,8 @@ These are small-sample preliminary experiments. Accuracy and other metrics shoul
 
 The generated benchmark tables are maintained between the markers below by `experiments/export_tables.py`.
 
-<!-- RESULTS_START -->\n# PARAM RUDRA GPU Benchmark Results (Qwen2.5-3B-Instruct)
+<!-- RESULTS_START -->
+# PARAM RUDRA GPU Benchmark Results (Qwen2.5-3B-Instruct)
 
 - **Temperature Scaling Parameter ($T$):** `2.4380`
 
@@ -57,7 +58,8 @@ Accuracy and token values are mean ± standard deviation; other columns show mea
 | w/o Disagreement Feature | 33.33% ± 27.22% | 1666.8 ± 364.7 | 2.44 | 0.00 | 0.3605 | 0.1693 |
 | w/o Budget State Feature | 33.33% ± 27.22% | 1666.8 ± 364.7 | 2.44 | 0.00 | 0.3605 | 0.1693 |
 | w/o VERIFY Action | 33.33% ± 27.22% | 1666.8 ± 364.7 | 2.44 | 0.00 | 0.3605 | 0.1693 |
-| w/o Confidence Feature | 33.33% ± 27.22% | 1692.2 ± 362.2 | 3.00 | 0.00 | 0.3519 | 0.1677 |\n<!-- RESULTS_END -->
+| w/o Confidence Feature | 33.33% ± 27.22% | 1692.2 ± 362.2 | 3.00 | 0.00 | 0.3519 | 0.1677 |
+<!-- RESULTS_END -->
 
 ## Figures
 
