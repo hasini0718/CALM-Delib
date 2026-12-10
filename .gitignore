@@ -29,3 +29,4 @@ __pycache__/
 # Mock / pilot artifacts
 outputs/summaries/*mock*
 figures/mock_validation/
+outputs/summaries/controller_hf.pkl
