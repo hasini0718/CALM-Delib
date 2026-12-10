@@ -31,3 +31,8 @@ outputs/summaries/*mock*
 figures/mock_validation/
 outputs/summaries/controller_hf.pkl
 /logs/
+
+# Submission archives and transient Slurm logs
+*.zip
+outputs/raw/
+outputs/logs/
