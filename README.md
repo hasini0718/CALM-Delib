@@ -109,11 +109,17 @@ python -m calm_delib.cli analyze --input outputs/smoke.jsonl
 
 ## Reproducibility artifacts
 
-- `experiments/run_experiments.py` — main benchmark runner.
-- `experiments/run_ablations.py` — controller ablation runner.
-- `experiments/export_tables.py` — summary table exporter.
-- `run_eod_fast.sh` — PARAM RUDRA end-of-day experiment workflow.
-- `outputs/summaries/` — aggregated CSV/JSON summaries and calibration output.
+- `configs/calm_delib.yaml` — baseline GSM8K + MATH configuration.
+- `configs/extended_benchmarks.yaml` — 5-dataset (`gsm8k`, `math`, `svamp`, `aime`, `amc`) and 12-variant ablation configuration.
+- `experiments/run_experiments.py` — main multi-seed benchmark runner (supports `--tag`).
+- `experiments/run_ablations.py` — heuristic and learned controller ablation runner (supports `--tag`).
+- `experiments/export_tables.py` — summary table exporter (supports `--tag`).
+- `experiments/finalize_extended_report.py` — injects `hf_extended` tables into `PROJECT_REPORT.md` and rebuilds `CALM-Delib_Submission.zip`.
+- `run_eod_fast.sh` — PARAM RUDRA baseline experiment workflow (`Job 124776`).
+- `run_extended_benchmarks.sh` — PARAM RUDRA extended 5-dataset and 12-variant ablation workflow (`Job 125071`).
+- `outputs/summaries/` — aggregated CSV/JSON/Markdown summaries and calibration outputs (`*_hf.*` and `*_hf_extended.*`).
+- `figures/` and `figures_extended/` — publication figures for the baseline and extended runs.
+- `PROJECT_REPORT.md` — full technical report with methodology, verified PARAM RUDRA environment specs, baseline results, and extended evaluation results.
 
 The controller checkpoint (`controller_hf.pkl`) is a generated binary artifact and is intentionally not required for the source-code repository. Model weights and raw run outputs are not included.
 
