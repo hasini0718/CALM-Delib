@@ -238,3 +238,9 @@ all artifacts are separated by execution tag:
   - Results for SVAMP, AIME 2024, AMC, and the extended ablations remain
     **pending** until Slurm Job `125071` completes and must not be reported
     as zero or estimated beforehand.
+
+### Verified Execution Environment (PARAM RUDRA)
+
+- **Compute Node & GPU:** `ragpu008` — NVIDIA A100 80GB PCIe (81,920 MiB VRAM)
+- **Python / OS:** Python `3.10.22` on `Linux 4.18.0-513.5.1.el8_9.x86_64`
+- **Core Libraries:** `torch==2.5.1+cu121`, `transformers==4.57.6`, `datasets==5.0.1`, `scikit-learn==1.7.2`
