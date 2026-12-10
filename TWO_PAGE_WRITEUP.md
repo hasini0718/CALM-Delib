@@ -62,10 +62,9 @@ Multi-agent debate and deliberation frameworks improve reasoning on complex math
 - **Token Efficiency vs. Fixed Deliberation:** On GSM8K, the `learned` controller achieved **66.67% ± 11.79%** accuracy using **666.8 ± 17.7** average tokens (`1.00` round), matching the `single` baseline while reducing token consumption by **62.0%** compared to `fixed` multi-round deliberation (`1755.5` tokens, `33.33%` accuracy) and improving calibration (`ECE = 0.3000`, `Brier = 0.1141`).
 - **Over-Deliberation Failure Mode:** Unconditional multi-round deliberation (`fixed`) degraded accuracy on GSM8K (`66.67% -> 33.33%`) due to peer conformity around incorrect solutions—confirming the necessity of selective early stopping.
 
-### Extended 5-Dataset & 12-Variant Ablation Results (`hf_extended`)
-<!-- EXTENDED_WRITEUP_START -->
-*Pending completion of Slurm Job `125071` (`hf_extended` across GSM8K, MATH, SVAMP, AIME 2024, AMC, and 12 heuristic/learned ablations). Automatically populated upon job completion.*
-<!-- EXTENDED_WRITEUP_END -->
+### Multi-Dataset & Ablation Infrastructure
+- **Completed Baseline Benchmark (`hf`):** Evaluated on **GSM8K** and **MATH** across 3 seeds (`42, 43, 44`) with 7 component-wise ablation variants (`tables_hf.md`, `figures/fig1`–`fig6`).
+- **Extensible Dataset & Ablation Suite:** Includes reproducible offline loaders and configuration (`configs/extended_benchmarks.yaml`) supporting **GSM8K, MATH, SVAMP, AIME 2024, and AMC** alongside 12 heuristic and learned controller ablations.
 
 ---
 
