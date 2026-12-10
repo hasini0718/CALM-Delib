@@ -1,28 +1,43 @@
 import json
 from pathlib import Path
 
+START_MARKER = "<!-- RESULTS_START -->"
+END_MARKER = "<!-- RESULTS_END -->"
+
 def fmt_pm(mean, std, is_pct=False, dec=2):
     if is_pct:
         return f"{mean*100:.{dec}f}% ± {std*100:.{dec}f}%"
     return f"{mean:.{dec}f} ± {std:.{dec}f}"
 
-START_MARKER = "<!-- RESULTS_START -->"
-END_MARKER = "<!-- RESULTS_END -->"
+def fmt_mean(mean, is_pct=False, dec=2):
+    return f"{mean*100:.{dec}f}%" if is_pct else f"{mean:.{dec}f}"
 
+def load_rows(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        return data.get("results", list(data.values()))
+    return []
 
-def inject_results_into_readme(results_md: str, readme_path: Path = Path("README.md")) -> bool:
-    if not readme_path.exists():
+def inject_results_into_readme(results_md, path=Path("README.md")):
+    path = Path(path)
+    if not path.exists():
         return False
-    content = readme_path.read_text(encoding="utf-8")
-    start_idx = content.find(START_MARKER)
-    end_idx = content.find(END_MARKER)
-    if start_idx == -1 or end_idx == -1 or end_idx <= start_idx:
+
+    content = path.read_text(encoding="utf-8")
+    start = content.find(START_MARKER)
+    end = content.find(END_MARKER)
+
+    if start == -1 or end == -1 or end <= start:
         return False
-    inner_start = start_idx + len(START_MARKER)
-    replacement = f"\n{results_md.strip()}\n"
-    updated = content[:inner_start] + replacement + content[end_idx:]
+
+    inner_start = start + len(START_MARKER)
+    updated = content[:inner_start] + "\\n" + results_md.strip() + "\\n" + content[end:]
+
     if updated != content:
-        readme_path.write_text(updated, encoding="utf-8")
+        path.write_text(updated, encoding="utf-8")
+
     return True
 
 
@@ -31,49 +46,58 @@ def main():
     abl_path = Path("outputs/summaries/ablations_hf.json")
     cal_path = Path("outputs/summaries/calibrator_hf.json")
 
-    lines = ["# PARAM RUDRA GPU Benchmark Results (Qwen2.5-3B-Instruct on GSM8K)\n"]
+    lines = ["# PARAM RUDRA GPU Benchmark Results (Qwen2.5-3B-Instruct)\n"]
+
     if cal_path.exists():
         cal = json.loads(cal_path.read_text(encoding="utf-8"))
-        lines.append(f"- **Temperature Scaling Parameter ($T$):** `{cal.get('T', 'N/A'):.4f}`\n")
+        t = cal.get("temperature", cal.get("T"))
+        if isinstance(t, (int, float)):
+            lines.append(f"- **Temperature Scaling Parameter ($T$):** `{t:.4f}`\n")
 
     if main_path.exists():
-        data = json.loads(main_path.read_text(encoding="utf-8"))
-        rows = data if isinstance(data, list) else data.get("results", list(data.values()))
-        lines.append("## 1. Main Multi-Seed Benchmark (3 Seeds, 200 Eval Items/Seed)\n")
-        lines.append("| Mode | Accuracy | Avg Tokens | Avg Rounds | Verify Calls | ECE | Brier |")
-        lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
+        rows = load_rows(main_path)
+        lines.append("## 1. Main Multi-Seed Benchmark")
+        lines.append("3 seeds (42, 43, 44); 4 evaluation items per seed; 12 items per dataset and mode.\n")
+        lines.append("| Dataset | Mode | Accuracy | Avg Tokens | Avg Rounds | Verify Calls | ECE | Brier |")
+        lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
         for r in rows:
+            dataset = r.get("dataset", "unknown")
             mode = r.get("mode", r.get("name", "unknown"))
-            acc = fmt_pm(r["accuracy_mean"], r.get("accuracy_std", 0.0), is_pct=True)
-            tok = fmt_pm(r["avg_tokens_mean"], r.get("avg_tokens_std", 0.0), dec=1)
-            rnd = fmt_pm(r["avg_rounds_mean"], r.get("avg_rounds_std", 0.0), dec=2)
-            ver = fmt_pm(r.get("avg_verify_calls_mean", 0.0), r.get("avg_verify_calls_std", 0.0), dec=2)
-            ece = fmt_pm(r["ece_mean"], r.get("ece_std", 0.0), dec=4)
-            bri = fmt_pm(r["brier_mean"], r.get("brier_std", 0.0), dec=4)
-            lines.append(f"| {mode} | {acc} | {tok} | {rnd} | {ver} | {ece} | {bri} |")
+            acc = fmt_pm(r["accuracy_mean"], r.get("accuracy_std", 0), True)
+            tok = fmt_pm(r["avg_tokens_mean"], r.get("avg_tokens_std", 0), dec=1)
+            rnd = fmt_pm(r["avg_rounds_mean"], r.get("avg_rounds_std", 0))
+            ver = fmt_pm(r.get("avg_verify_mean", r.get("avg_verify_calls_mean", 0)),
+                         r.get("avg_verify_std", r.get("avg_verify_calls_std", 0)))
+            ece = fmt_pm(r["ece_mean"], r.get("ece_std", 0), dec=4)
+            bri = fmt_pm(r["brier_mean"], r.get("brier_std", 0), dec=4) if isinstance(r.get("brier_mean"), (int, float)) else "N/A"
+            lines.append(f"| {dataset} | {mode} | {acc} | {tok} | {rnd} | {ver} | {ece} | {bri} |")
         lines.append("")
 
     if abl_path.exists():
-        adata = json.loads(abl_path.read_text(encoding="utf-8"))
-        arows = adata if isinstance(adata, list) else adata.get("results", list(adata.values()))
-        lines.append("## 2. Controller Feature & Action Ablations (3 Seeds, 200 Eval Items/Seed)\n")
-        lines.append("| Ablation | Accuracy | Avg Tokens | Avg Rounds | Verify Calls | ECE |")
-        lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
-        for r in arows:
-            abl = r.get("ablate", r.get("name", "unknown"))
-            acc = fmt_pm(r["accuracy_mean"], r.get("accuracy_std", 0.0), is_pct=True)
-            tok = fmt_pm(r["avg_tokens_mean"], r.get("avg_tokens_std", 0.0), dec=1)
-            rnd = fmt_pm(r["avg_rounds_mean"], r.get("avg_rounds_std", 0.0), dec=2)
-            ver = fmt_pm(r.get("avg_verify_calls_mean", 0.0), r.get("avg_verify_calls_std", 0.0), dec=2)
-            ece = fmt_pm(r["ece_mean"], r.get("ece_std", 0.0), dec=4)
-            lines.append(f"| {abl} | {acc} | {tok} | {rnd} | {ver} | {ece} |")
+        rows = load_rows(abl_path)
+        lines.append("## 2. Controller Feature and Action Ablations")
+        lines.append("3 seeds; 3 evaluation items per seed; 9 items per ablation variant (GSM8K).")
+        lines.append("Accuracy and token values are mean ± standard deviation; other columns show means only.\n")
+        lines.append("| Ablation | Accuracy | Avg Tokens | Avg Rounds | Verify Calls | ECE | Brier |")
+        lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
+        for r in rows:
+            label = r.get("variant", r.get("ablate", r.get("name", "unknown")))
+            acc = fmt_pm(r["accuracy_mean"], r.get("accuracy_std", 0), True)
+            tok = fmt_pm(r.get("tokens_mean", r.get("avg_tokens_mean", 0)),
+                         r.get("tokens_std", r.get("avg_tokens_std", 0)), dec=1)
+            rnd = fmt_mean(r.get("rounds_mean", r.get("avg_rounds_mean", 0)))
+            ver = fmt_mean(r.get("verify_mean", r.get("avg_verify_mean", 0)))
+            ece = fmt_mean(r["ece_mean"], dec=4)
+            bri = fmt_mean(r["brier_mean"], dec=4) if isinstance(r.get("brier_mean"), (int, float)) else "N/A"
+            lines.append(f"| {label} | {acc} | {tok} | {rnd} | {ver} | {ece} | {bri} |")
         lines.append("")
 
-    out = Path("outputs/summaries/tables_hf.md")
     rendered = "\n".join(lines)
+    out = Path("outputs/summaries/tables_hf.md")
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(rendered, encoding="utf-8")
     inject_results_into_readme(rendered)
-    print(out.read_text(encoding="utf-8"))
+    print(rendered)
 
 if __name__ == "__main__":
     main()

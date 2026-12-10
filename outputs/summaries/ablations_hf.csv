@@ -1,0 +1,8 @@
+variant,mode,ablate,dataset,accuracy_mean,accuracy_std,tokens_mean,tokens_std,rounds_mean,verify_mean,ece_mean,brier_mean
+Full CALM-Delib (Heuristic),heuristic,none,gsm8k,0.3333,0.2722,1666.8,364.7,2.44,0.0,0.3605,0.1693
+Full CALM-Delib (Learned),learned,none,gsm8k,0.7778,0.1571,660.1,38.5,1.0,0.0,0.2697,0.0932
+w/o Calibration (Raw Conf),heuristic,none,gsm8k,0.4444,0.3143,1456.1,484.2,2.11,0.0,0.3002,0.1406
+w/o Disagreement Feature,heuristic,no_disagree,gsm8k,0.3333,0.2722,1666.8,364.7,2.44,0.0,0.3605,0.1693
+w/o Budget State Feature,heuristic,no_budget,gsm8k,0.3333,0.2722,1666.8,364.7,2.44,0.0,0.3605,0.1693
+w/o VERIFY Action,heuristic,no_verify,gsm8k,0.3333,0.2722,1666.8,364.7,2.44,0.0,0.3605,0.1693
+w/o Confidence Feature,heuristic,no_conf,gsm8k,0.3333,0.2722,1692.2,362.2,3.0,0.0,0.3519,0.1677

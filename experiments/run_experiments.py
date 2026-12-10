@@ -61,9 +61,23 @@ def main():
     traj_path = f"outputs/raw/controller_traj_{args.backend}.jsonl"
     ckpt_path = f"outputs/summaries/controller_{args.backend}.pkl"
 
-    run_cmd([py, '-m', 'calm_delib.cli', 'calibrate', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'calibration', '--limit', str(args.cal_limit), '--seed', '42', '--calibration', cal_path, '--output', f"outputs/raw/cal_preds_{args.backend}.jsonl"], log_file)
-    run_cmd([py, '-m', 'calm_delib.cli', 'collect', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'controller', '--limit', str(args.train_limit), '--seed', '42', '--calibration', cal_path, '--output', traj_path], log_file)
-    run_cmd([py, '-m', 'calm_delib.cli', 'train', '--input', traj_path, '--checkpoint', ckpt_path, '--seed', '42'], log_file)
+    cal_preds_path = f"outputs/raw/cal_preds_{args.backend}.jsonl"
+    if os.path.exists(cal_path) and os.path.exists(cal_preds_path) and len(load_jsonl(cal_preds_path)) >= args.cal_limit:
+        print(f"\n[SKIP] Reusing existing calibration {cal_path}", flush=True)
+    else:
+        cal_preds_path = f"outputs/raw/cal_preds_{args.backend}.jsonl"
+        if os.path.exists(cal_path) and os.path.exists(cal_preds_path) and len(load_jsonl(cal_preds_path)) >= args.cal_limit:
+            print("\n[SKIP] Reusing calibration", cal_path, flush=True)
+        else:
+            run_cmd([py, '-m', 'calm_delib.cli', 'calibrate', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'calibration', '--limit', str(args.cal_limit), '--seed', '42', '--calibration', cal_path, '--output', cal_preds_path], log_file)
+    if os.path.exists(ckpt_path) and os.path.exists(traj_path) and len(load_jsonl(traj_path)) > 0:
+        print(f"\n[SKIP] Reusing existing controller {ckpt_path}", flush=True)
+    else:
+        if os.path.exists(ckpt_path) and os.path.exists(traj_path) and len(load_jsonl(traj_path)) > 0:
+            print("\n[SKIP] Reusing controller", ckpt_path, flush=True)
+        else:
+            run_cmd([py, '-m', 'calm_delib.cli', 'collect', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', 'gsm8k', '--split', 'controller', '--limit', str(args.train_limit), '--seed', '42', '--calibration', cal_path, '--output', traj_path], log_file)
+            run_cmd([py, '-m', 'calm_delib.cli', 'train', '--input', traj_path, '--checkpoint', ckpt_path, '--seed', '42'], log_file)
 
     modes = ['single', 'fixed', 'heuristic', 'learned']
     datasets = ['mock'] if args.backend == 'mock' else args.datasets
@@ -74,7 +88,15 @@ def main():
             for seed in args.seeds:
                 out_file = f"outputs/raw/{args.backend}_{ds}_{mode}_seed{seed}.jsonl"
                 cmd = [py, '-m', 'calm_delib.cli', 'run', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', ds, '--split', 'test', '--mode', mode, '--limit', str(args.eval_limit), '--seed', str(seed), '--calibration', cal_path, '--checkpoint', ckpt_path, '--output', out_file]
-                _, wall_sec = run_cmd(cmd, log_file)
+                if os.path.exists(out_file) and len(load_jsonl(out_file)) >= args.eval_limit:
+                    print(f"\n[SKIP] Reusing existing {out_file}", flush=True)
+                    wall_sec = 0.0
+                else:
+                    if os.path.exists(out_file) and len(load_jsonl(out_file)) >= args.eval_limit:
+                        print("\n[SKIP] Reusing", out_file, flush=True)
+                        wall_sec = 0.0
+                    else:
+                        _, wall_sec = run_cmd(cmd, log_file)
                 rows = load_jsonl(out_file)
                 if not rows:
                     raise RuntimeError(f'No evaluation rows produced: {out_file}')

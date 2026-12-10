@@ -1,0 +1,9 @@
+backend,model,dataset,mode,seeds,items_per_seed,accuracy_mean,accuracy_std,avg_tokens_mean,avg_tokens_std,avg_rounds_mean,avg_rounds_std,avg_verify_mean,avg_verify_std,avg_latency_mean,avg_latency_std,ece_mean,ece_std,brier_mean,brier_std
+hf,Qwen/Qwen2.5-3B-Instruct,gsm8k,single,3,4,0.6667,0.1179,221.75,15.2902,1.0,0.0,0.0,0.0,6.0442,0.3968,0.3009,0.0703,0.1189,0.0348
+hf,Qwen/Qwen2.5-3B-Instruct,gsm8k,fixed,3,4,0.3333,0.1179,1755.5,213.4821,3.0,0.0,0.0,0.0,47.0033,5.8433,0.3743,0.0206,0.1963,0.0113
+hf,Qwen/Qwen2.5-3B-Instruct,gsm8k,heuristic,3,4,0.3333,0.1179,1736.4167,211.0397,2.5833,0.3118,0.0,0.0,46.6131,5.8622,0.3808,0.0264,0.1975,0.0105
+hf,Qwen/Qwen2.5-3B-Instruct,gsm8k,learned,3,4,0.6667,0.1179,666.75,17.7283,1.0,0.0,0.0,0.0,17.9971,0.6839,0.3,0.0399,0.1141,0.0256
+hf,Qwen/Qwen2.5-3B-Instruct,math,single,3,4,0.0833,0.1179,238.3333,2.357,1.0,0.0,0.0,0.0,6.5013,0.0644,0.4824,0.0249,0.2361,0.0196
+hf,Qwen/Qwen2.5-3B-Instruct,math,fixed,3,4,0.0833,0.1179,2153.3333,6.2361,3.0,0.0,0.0,0.0,57.2764,0.2117,0.4951,0.0492,0.2549,0.0464
+hf,Qwen/Qwen2.5-3B-Instruct,math,heuristic,3,4,0.0833,0.1179,2153.3333,6.2361,3.0,0.0,0.0,0.0,58.2142,0.4272,0.4951,0.0492,0.2549,0.0464
+hf,Qwen/Qwen2.5-3B-Instruct,math,learned,3,4,0.0833,0.1179,718.3333,2.357,1.0,0.0,0.0,0.0,19.2298,0.2887,0.4177,0.1164,0.249,0.0014

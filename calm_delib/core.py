@@ -22,7 +22,7 @@ def normalize_answer(text):
     if '####' in text:
         text = text.rsplit('####', 1)[-1]
     elif 'FINAL:' in text.upper():
-        text = re.split('FINAL:', text, flags=re.I)[-1].splitlines()[0]
+        _after = re.split('FINAL:', text, flags=re.I)[-1].strip(); text = _after.splitlines()[0] if _after else ''
     elif '\\boxed{' in text:
         text = extract_boxed(text)
     cleaned = _clean_latex(text)

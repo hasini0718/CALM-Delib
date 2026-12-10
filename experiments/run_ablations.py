@@ -62,8 +62,18 @@ def main():
             tag = label.lower().replace(' ', '_').replace('(', '').replace(')', '').replace('/', '')
             out_file = f"outputs/raw/ablation_{args.backend}_{tag}_s{seed}.jsonl"
             cmd = [py, '-m', 'calm_delib.cli', 'run', '--config', args.config, '--backend', args.backend, '--model', args.model, '--dataset', ds, '--split', 'test', '--mode', mode, '--ablate', ablate, '--limit', str(args.eval_limit), '--seed', str(seed), '--calibration', cpath, '--checkpoint', ckpt_path, '--output', out_file]
-            run_cmd(cmd, log_file)
-            rows = load_jsonl(out_file)
+            if os.path.exists(out_file) and len(load_jsonl(out_file)) >= args.eval_limit:
+                print(f"\n[SKIP] Reusing existing {out_file}", flush=True)
+            else:
+                main_equiv = f"outputs/raw/{args.backend}_{ds}_{mode}_seed{seed}.jsonl"
+            if os.path.exists(out_file) and len(load_jsonl(out_file)) >= args.eval_limit:
+                print("\n[SKIP] Reusing", out_file, flush=True)
+            elif ablate == 'none' and cpath == cal_path and os.path.exists(main_equiv) and len(load_jsonl(main_equiv)) >= args.eval_limit:
+                print("\n[REUSE] Using", main_equiv, flush=True)
+                out_file = main_equiv
+            else:
+                run_cmd(cmd, log_file)
+            rows = load_jsonl(out_file)[:args.eval_limit]
             if not rows:
                 raise RuntimeError(f'No ablation rows produced: {out_file}')
             y = [int(r['correct']) for r in rows]
