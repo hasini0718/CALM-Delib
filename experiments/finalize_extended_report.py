@@ -43,10 +43,22 @@ def main():
     report_path.write_text(report, encoding="utf-8")
     print("Updated PROJECT_REPORT.md with extended benchmark results.")
 
+    writeup_path = Path("TWO_PAGE_WRITEUP.md")
+    if writeup_path.exists():
+        w = writeup_path.read_text(encoding="utf-8")
+        w_start = "<!-- EXTENDED_WRITEUP_START -->"
+        w_end = "<!-- EXTENDED_WRITEUP_END -->"
+        if w_start in w and w_end in w:
+            ws = w.index(w_start) + len(w_start)
+            we = w.index(w_end)
+            w = w[:ws] + "\n" + table_content + "\n" + w[we:]
+            writeup_path.write_text(w, encoding="utf-8")
+            print("Updated TWO_PAGE_WRITEUP.md with extended benchmark results.")
+
     # Rebuild clean submission zip excluding raw cache/git artifacts
     zip_path = Path("CALM-Delib_Submission.zip")
     include_dirs = ["calm_delib", "configs", "experiments", "tests", "figures", "figures_extended", "outputs/summaries"]
-    include_files = ["README.md", "PROJECT_REPORT.md", "run_eod_fast.sh", "run_extended_benchmarks.sh", "requirements.txt", "requirements-llm.txt"]
+    include_files = ["README.md", "PROJECT_REPORT.md", "TWO_PAGE_WRITEUP.md", "run_eod_fast.sh", "run_extended_benchmarks.sh", "requirements.txt", "requirements-llm.txt"]
 
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for fname in include_files:
